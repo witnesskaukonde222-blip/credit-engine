@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# JAR files
+*.jar
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Environment secrets
+.env
+application-prod.yml
+
+# Docker volumes
+postgres_data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

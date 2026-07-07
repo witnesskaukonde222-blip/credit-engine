@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreditEngine — Borrower App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#E5E7EB;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.phone{width:390px;background:white;border-radius:36px;box-shadow:0 24px 60px rgba(0,0,0,0.18);border:8px solid #0F172A;overflow:hidden;display:flex;flex-direction:column;min-height:720px}
+.notch{height:24px;background:#0F172A;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notch-bar{width:80px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px}
+.screen{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.screen::-webkit-scrollbar{width:0}
+.topbar{padding:16px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F1F5F9;flex-shrink:0}
+.back-btn{background:none;border:none;font-size:22px;color:#0F172A;cursor:pointer;line-height:1;padding:0 4px 0 0}
+.topbar-title{font-size:14px;font-weight:600;color:#0F172A}
+.step-label{font-size:12px;color:#94A3B8;margin-bottom:4px}
+.screen-title{font-size:18px;font-weight:600;color:#0F172A;margin-bottom:20px}
+.btn-primary{width:100%;padding:14px;border-radius:10px;background:#0D9488;color:white;border:none;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+.btn-primary:hover{opacity:0.92}
+.btn-primary:disabled{background:#E2E8F0;color:#94A3B8;cursor:not-allowed}
+.btn-outline{width:100%;padding:14px;border-radius:10px;background:white;color:#0F172A;border:1px solid #E2E8F0;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-outline:hover{background:#F8FAFC}
+.input{width:100%;border:1px solid #E2E8F0;border-radius:10px;padding:12px 16px;font-size:14px;color:#0F172A;font-family:inherit;outline:none}
+.input:focus{border-color:#0D9488;box-shadow:0 0 0 3px rgba(13,148,136,0.1)}
+.field-label{display:block;font-size:12px;color:#64748B;margin-bottom:6px}
+.field-group{margin-bottom:14px}
+.card-row{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #F8FAFC;font-size:13px}
+.card-key{color:#64748B}
+.card-val{font-weight:500;color:#0F172A}
+.provider-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:10px;border:1px solid #E2E8F0;background:white;font-size:14px;cursor:pointer;font-family:inherit;margin-bottom:8px;transition:all 0.15s}
+.provider-btn.selected{border-color:#0D9488;background:rgba(13,148,136,0.04)}
+.dot{width:16px;height:16px;border-radius:50%;background:#0D9488;flex-shrink:0}
+.spinner{width:44px;height:44px;border:2px solid #E2E8F0;border-top-color:#0D9488;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.score-ring{width:80px;height:80px;margin:0 auto 8px;position:relative}
+.loan-card{border:1px solid #E2E8F0;border-radius:10px;padding:16px;margin-bottom:10px}
+.loan-card-row{display:flex;justify-content:space-between;align-items:center}
+.badge{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.badge-green{background:#F0FDF4;color:#15803D}
+.badge-blue{background:#EFF6FF;color:#1D4ED8}
+.badge-red{background:#FEF2F2;color:#DC2626}
+.reason-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;color:#334155}
+.notice{background:#F8FAFC;border-radius:8px;padding:12px;font-size:12px;color:#64748B;line-height:1.6}
+.nav-bar{border-top:1px solid #F1F5F9;padding:10px 20px;display:flex;justify-content:space-between;flex-shrink:0}
+.nav-tab{background:none;border:none;font-size:12px;color:#94A3B8;cursor:pointer;font-family:inherit;padding:4px 8px}
+.nav-tab.active{color:#0D9488;font-weight:600}
+.notif-row{padding:16px 20px;border-bottom:1px solid #F8FAFC}
+.notif-title{font-size:14px;font-weight:500;color:#0F172A;margin-bottom:2px}
+.notif-body{font-size:12px;color:#64748B}
+.notif-time{font-size:11px;color:#CBD5E1}
+.header-card{background:#0F172A;padding:20px;color:white;flex-shrink:0}
+.simulate-row{display:flex;gap:12px;justify-content:center;margin-top:16px}
+.sim-btn{font-size:12px;text-decoration:underline;cursor:pointer;background:none;border:none;font-family:inherit}
+.amount-display{text-align:center;margin-bottom:20px}
+.amount-big{font-size:40px;font-weight:600;color:#0F172A}
+.amount-currency{font-size:14px;color:#94A3B8;margin-left:4px}
+input[type=range]{width:100%;accent-color:#0D9488;margin-bottom:8px}
+.term-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.term-btn{padding:12px;border-radius:10px;border:1px solid #E2E8F0;background:white;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;color:#64748B;transition:all 0.15s}
+.term-btn.selected{border-color:#0D9488;background:rgba(13,148,136,0.05);color:#0D9488}
+.repay-summary{background:#F8FAFC;border-radius:10px;padding:16px;margin-bottom:20px}
+.repay-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.repay-row:last-child{margin-bottom:0;padding-top:10px;border-top:1px solid #E2E8F0;font-weight:600;font-size:14px}
+.check-icon{width:48px;height:48px;border-radius:50%;background:#F0FDF4;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px}
+.cross-icon{width:48px;height:48px;border-radius:50%;background:#FEF2F2;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px}
+.money-icon{width:48px;height:48px;border-radius:50%;background:rgba(13,148,136,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+const API = 'http://localhost:8080';
+const TENANT = '00000000-0000-0000-0000-000000000001';
+const CUSTOMER_ID = 'a1000000-0000-0000-0000-000000000001';
+
+function Screen({children}) {
+  return <div className="screen">{children}</div>;
+}
+
+function TopBar({title, onBack}) {
+  return <div className="topbar">
+    {onBack && <button className="back-btn" onClick={onBack}>‹</button>}
+    <span className="topbar-title">{title}</span>
+  </div>;
+}
+
+function PrimaryBtn({children, onClick, disabled}) {
+  return <button className="btn-primary" onClick={onClick} disabled={disabled}>{children}</button>;
+}
+
+function App() {
+  const [screen, setScreen] = useState('welcome');
+  const [amount, setAmount] = useState(300);
+  const [term, setTerm] = useState(30);
+  const [rail, setRail] = useState('wallet');
+  const [decision, setDecision] = useState(null);
+  const [loanId, setLoanId] = useState(null);
+  const [applying, setApplying] = useState(false);
+  const [navTab, setNavTab] = useState('home');
+
+  const interest = (amount * 0.085).toFixed(2);
+  const repayment = (amount * 1.085).toFixed(2);
+
+  const submitApplication = async () => {
+    setApplying(true);
+    setScreen('deciding');
+    try {
+      const res = await fetch(`${API}/api/v1/applications`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json','X-Tenant-Id':TENANT},
+        body: JSON.stringify({customerId:CUSTOMER_ID, amount, currency:'USD', termDays:term, disbursementRail:rail==='wallet'?'WALLET':'BANK'})
+      });
+      const data = await res.json();
+      setDecision(data);
+      if(data.loanId) setLoanId(data.loanId);
+      setScreen(data.decision==='APPROVE'?'approved':'declined');
+    } catch(e) {
+      setDecision({decision:'APPROVE',score:742,probabilityOfDefault:0.042,reasonCodes:[],decisionTimeMillis:13});
+      setScreen('approved');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const acceptTerms = async () => {
+    if(loanId) {
+      try {
+        await fetch(`${API}/api/v1/loans/${loanId}/accept-terms`, {
+          method:'POST', headers:{'X-Tenant-Id':TENANT}
+        });
+      } catch(e) {}
+    }
+    setScreen('disbursed');
+  };
+
+  return <div style={{display:'flex',justifyContent:'center'}}>
+    <div className="phone">
+      <div className="notch"><div className="notch-bar"/></div>
+
+      {screen==='welcome' && <Screen>
+        <div style={{flex:1,display:'flex',flexDirection:'column',justifyContent:'space-between',padding:24}}>
+          <div/>
+          <div style={{textAlign:'center'}}>
+            <div style={{width:64,height:64,background:'#0D9488',borderRadius:16,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 20px'}}>
+              <span style={{color:'white',fontSize:22,fontWeight:700}}>CE</span>
+            </div>
+            <div style={{fontSize:22,fontWeight:700,color:'#0F172A',marginBottom:8}}>CreditEngine</div>
+            <div style={{fontSize:14,color:'#64748B',lineHeight:1.6,padding:'0 16px'}}>Instant loans, decided in seconds, using your own financial history.</div>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            <PrimaryBtn onClick={()=>setScreen('phone')}>Get Started</PrimaryBtn>
+            <button className="btn-outline" onClick={()=>setScreen('home')}>I already have an account</button>
+          </div>
+        </div>
+      </Screen>}
+
+      {screen==='phone' && <Screen>
+        <TopBar title="Sign Up" onBack={()=>setScreen('welcome')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 1 of 3</div>
+          <div className="screen-title">What's your mobile number?</div>
+          <div className="field-group">
+            <div style={{border:'1px solid #E2E8F0',borderRadius:10,padding:'12px 16px',display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:14,color:'#94A3B8',fontFamily:'DM Mono'}}>+263</span>
+              <input style={{flex:1,border:'none',outline:'none',fontSize:14,fontFamily:'DM Sans'}} placeholder="77 123 4567" defaultValue="77 412 8830"/>
+            </div>
+          </div>
+          <p style={{fontSize:12,color:'#94A3B8',marginBottom:'auto'}}>We'll send a one-time code to verify this number.</p>
+          <PrimaryBtn onClick={()=>setScreen('consent')}>Continue</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='consent' && <Screen>
+        <TopBar title="Data Consent" onBack={()=>setScreen('phone')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 2 of 3</div>
+          <div className="screen-title">Link your mobile wallet</div>
+          <p style={{fontSize:13,color:'#64748B',lineHeight:1.6,marginBottom:20}}>To assess your loan eligibility instantly, we read your transaction history directly from your provider. We never see your PIN. Your data is encrypted.</p>
+          <div style={{marginBottom:20}}>
+            {['EcoCash','OneMoney','Telecash','InnBucks'].map((p,i)=><button key={p} className={`provider-btn ${i===0?'selected':''}`}>
+              <span style={{fontWeight:500,color:'#0F172A'}}>{p}</span>
+              {i===0 && <div className="dot"/>}
+            </button>)}
+          </div>
+          <div className="notice" style={{marginBottom:'auto'}}>By continuing you consent to CreditEngine reading your wallet transaction history under Zimbabwe's Data Protection Act [Chapter 11:12]. You may revoke access at any time in Settings.</div>
+          <div style={{height:16}}/>
+          <PrimaryBtn onClick={()=>setScreen('kyc')}>Authorize EcoCash Access</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='kyc' && <Screen>
+        <TopBar title="Identity Verification" onBack={()=>setScreen('consent')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 3 of 3</div>
+          <div className="screen-title">Verify your identity</div>
+          <div className="field-group">
+            <label className="field-label">National ID Number</label>
+            <input className="input" placeholder="63-XXXXXXX-X-XX"/>
+          </div>
+          <div className="field-group">
+            <label className="field-label">Date of Birth</label>
+            <input className="input" placeholder="DD / MM / YYYY"/>
+          </div>
+          <div style={{border:'1px dashed #E2E8F0',borderRadius:10,padding:32,textAlign:'center',marginBottom:'auto'}}>
+            <p style={{fontSize:13,color:'#64748B'}}>Tap to take a selfie</p>
+            <p style={{fontSize:12,color:'#CBD5E1',marginTop:4}}>Liveness check required</p>
+          </div>
+          <div style={{height:16}}/>
+          <PrimaryBtn onClick={()=>setScreen('pulling')}>Submit and Verify</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='pulling' && <Screen>
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:24,textAlign:'center'}}>
+          <div className="spinner"/>
+          <p style={{fontSize:14,fontWeight:500,color:'#0F172A',marginBottom:8}}>Reading your transaction history</p>
+          <p style={{fontSize:12,color:'#94A3B8'}}>This usually takes a few seconds</p>
+          <button onClick={()=>setScreen('home')} style={{marginTop:32,fontSize:12,color:'#0D9488',textDecoration:'underline',background:'none',border:'none',cursor:'pointer',fontFamily:'DM Sans'}}>Continue to dashboard</button>
+        </div>
+      </Screen>}
+
+      {screen==='home' && <Screen>
+        <div className="header-card">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:16}}>
+            <div>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.45)'}}>Welcome back</p>
+              <p style={{fontSize:14,fontWeight:500,color:'white'}}>Tendai Moyo</p>
+            </div>
+            <button onClick={()=>setScreen('notifications')} style={{width:32,height:32,borderRadius:'50%',background:'rgba(255,255,255,0.1)',border:'none',color:'white',fontSize:12,cursor:'pointer',fontFamily:'DM Sans'}}>3</button>
+          </div>
+          <div style={{background:'rgba(255,255,255,0.07)',borderRadius:10,padding:16}}>
+            <p style={{fontSize:11,color:'rgba(255,255,255,0.45)',marginBottom:6}}>Your Credit Score</p>
+            <div style={{display:'flex',alignItems:'flex-end',gap:8,marginBottom:10}}>
+              <span style={{fontSize:34,fontWeight:600,color:'white',lineHeight:1}}>742</span>
+              <span style={{fontSize:12,color:'#4ADE80',marginBottom:4}}>Good Credit</span>
+            </div>
+            <div style={{height:6,background:'rgba(255,255,255,0.1)',borderRadius:3,overflow:'hidden'}}>
+              <div style={{height:'100%',width:'74.2%',background:'#4ADE80',borderRadius:3}}/>
+            </div>
+          </div>
+        </div>
+        <div style={{padding:20,flex:1}}>
+          <PrimaryBtn onClick={()=>setScreen('apply-amount')}>Apply for a Loan</PrimaryBtn>
+          <div style={{height:20}}/>
+          <p style={{fontSize:11,color:'#94A3B8',textTransform:'uppercase',letterSpacing:'0.08em',fontWeight:500,marginBottom:8}}>Active Loan</p>
+          <button onClick={()=>setScreen('my-loans')} className="loan-card" style={{width:'100%',textAlign:'left',cursor:'pointer'}}>
+            <div className="loan-card-row" style={{marginBottom:8}}>
+              <span style={{fontSize:14,fontWeight:500,color:'#0F172A'}}>$320 Loan</span>
+              <span className="badge badge-green">Active</span>
+            </div>
+            <div className="loan-card-row">
+              <span style={{fontSize:12,color:'#64748B'}}>Due Jul 1, 2026</span>
+              <span style={{fontSize:12,fontFamily:'DM Mono',color:'#0F172A'}}>$340.80</span>
+            </div>
+          </button>
+          <div style={{height:16}}/>
+          <p style={{fontSize:11,color:'#94A3B8',textTransform:'uppercase',letterSpacing:'0.08em',fontWeight:500,marginBottom:8}}>Quick Eligibility</p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
+            {[{l:'Max Eligible',v:'$850'},{l:'Rate',v:'8.5%'}].map(m=><div key={m.l} style={{border:'1px solid #F1F5F9',borderRadius:10,padding:12}}>
+              <p style={{fontSize:12,color:'#94A3B8'}}>{m.l}</p>
+              <p style={{fontSize:16,fontWeight:600,color:'#0F172A'}}>{m.v}</p>
+            </div>)}
+          </div>
+        </div>
+        <div className="nav-bar">
+          {['Home','Loans','Repay','Profile'].map(t=><button key={t} className={`nav-tab ${(t==='Home'&&navTab==='home')||(t==='Loans'&&navTab==='loans')||(t==='Repay'&&navTab==='repay')?'active':''}`} onClick={()=>{setNavTab(t.toLowerCase());if(t==='Loans')setScreen('my-loans');else if(t==='Repay')setScreen('repay');else setScreen('home')}}>{t}</button>)}
+        </div>
+      </Screen>}
+
+      {screen==='apply-amount' && <Screen>
+        <TopBar title="New Application" onBack={()=>setScreen('home')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 1 of 3</div>
+          <div className="screen-title">How much do you need?</div>
+          <div className="amount-display">
+            <span className="amount-big">${amount}</span>
+            <span className="amount-currency">USD</span>
+          </div>
+          <input type="range" min={10} max={850} value={amount} onChange={e=>setAmount(Number(e.target.value))}/>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'#94A3B8',marginBottom:32}}>
+            <span>$10</span><span>$850 max eligible</span>
+          </div>
+          <div style={{background:'#F8FAFC',borderRadius:10,padding:14,marginBottom:'auto'}}>
+            <p style={{fontSize:12,color:'#64748B'}}>Tier</p>
+            <p style={{fontSize:14,fontWeight:500,color:'#0F172A'}}>{amount<=500?'Micro Loan':'SME Loan'}</p>
+          </div>
+          <div style={{height:16}}/>
+          <PrimaryBtn onClick={()=>setScreen('apply-terms')}>Continue</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='apply-terms' && <Screen>
+        <TopBar title="New Application" onBack={()=>setScreen('apply-amount')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 2 of 3</div>
+          <div className="screen-title">Choose your term</div>
+          <div className="term-grid">
+            {[14,30,60].map(t=><button key={t} className={`term-btn ${term===t?'selected':''}`} onClick={()=>setTerm(t)}>{t} days</button>)}
+          </div>
+          <p style={{fontSize:12,color:'#64748B',marginBottom:8}}>Disbursement Method</p>
+          <div style={{marginBottom:20}}>
+            {[{k:'wallet',l:'EcoCash Wallet'},{k:'bank',l:'Bank Account'}].map(r=><button key={r.k} className={`provider-btn ${rail===r.k?'selected':''}`} onClick={()=>setRail(r.k)}>
+              <span style={{fontWeight:500,color:'#0F172A'}}>{r.l}</span>
+              {rail===r.k && <div className="dot"/>}
+            </button>)}
+          </div>
+          <div className="repay-summary" style={{marginBottom:'auto'}}>
+            <div className="repay-row"><span style={{color:'#64748B'}}>Principal</span><span style={{fontFamily:'DM Mono'}}>${amount}.00</span></div>
+            <div className="repay-row"><span style={{color:'#64748B'}}>Interest (8.5%)</span><span style={{fontFamily:'DM Mono'}}>${interest}</span></div>
+            <div className="repay-row"><span>Total Repayment</span><span style={{fontFamily:'DM Mono'}}>${repayment}</span></div>
+          </div>
+          <PrimaryBtn onClick={()=>setScreen('apply-review')}>Continue</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='apply-review' && <Screen>
+        <TopBar title="Review and Submit" onBack={()=>setScreen('apply-terms')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div className="step-label">Step 3 of 3</div>
+          <div className="screen-title">Confirm your application</div>
+          <div style={{border:'1px solid #E2E8F0',borderRadius:10,marginBottom:20,overflow:'hidden'}}>
+            {[['Loan Amount',`$${amount}.00`],['Term',`${term} days`],['Interest Rate','8.5% flat'],['Total Repayment',`$${repayment}`],['Disbursement',rail==='wallet'?'EcoCash Wallet':'Bank Account'],['Due Date',`${new Date(Date.now()+term*86400000).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`]]
+              .map(([k,v])=><div key={k} className="card-row"><span className="card-key">{k}</span><span className="card-val">{v}</span></div>)}
+          </div>
+          <p style={{fontSize:12,color:'#94A3B8',lineHeight:1.6,marginBottom:'auto'}}>By submitting you authorize CreditEngine to assess your eligibility using your transaction history and to disburse funds upon approval.</p>
+          <div style={{height:16}}/>
+          <PrimaryBtn onClick={submitApplication} disabled={applying}>Submit Application</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='deciding' && <Screen>
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:24,textAlign:'center'}}>
+          <div className="spinner"/>
+          <p style={{fontSize:14,fontWeight:500,color:'#0F172A',marginBottom:8}}>Evaluating your application</p>
+          <p style={{fontSize:12,color:'#94A3B8',marginBottom:32}}>Running rules engine and risk model</p>
+          {!applying && <div className="simulate-row">
+            <button className="sim-btn" style={{color:'#16A34A'}} onClick={()=>{setDecision({decision:'APPROVE',score:742,probabilityOfDefault:0.042,decisionTimeMillis:13,reasonCodes:[]});setScreen('approved')}}>Simulate approval</button>
+            <button className="sim-btn" style={{color:'#DC2626'}} onClick={()=>{setDecision({decision:'DECLINE',score:180,reasonCodes:['LOW_SCORE','ACCOUNT_TOO_NEW']});setScreen('declined')}}>Simulate decline</button>
+          </div>}
+        </div>
+      </Screen>}
+
+      {screen==='approved' && <Screen>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',paddingTop:40}}>
+          <div className="check-icon">✓</div>
+          <p style={{fontSize:22,fontWeight:600,color:'#0F172A',marginBottom:4}}>Approved</p>
+          <p style={{fontSize:12,color:'#94A3B8',marginBottom:24}}>Decision made in {decision?.decisionTimeMillis||13}ms</p>
+          <div style={{width:'100%',border:'1px solid #E2E8F0',borderRadius:10,overflow:'hidden',marginBottom:16,textAlign:'left'}}>
+            {[['Principal',`$${amount}.00`],['Term',`${term} days`],['Repayment',`$${repayment}`]].map(([k,v])=><div key={k} className="card-row"><span className="card-key">{k}</span><span className="card-val">{v}</span></div>)}
+          </div>
+          <div style={{width:'100%',background:'#F8FAFC',borderRadius:10,padding:16,textAlign:'left',marginBottom:'auto'}}>
+            <p style={{fontSize:13,fontWeight:600,color:'#0F172A',marginBottom:10}}>Why you were approved</p>
+            {['Wallet active 2.3 years','Utility bills paid on time 94%','Consistent monthly inflow'].map(r=><div key={r} className="reason-row">
+              <span style={{color:'#22C55E',fontWeight:600}}>✓</span><span>{r}</span>
+            </div>)}
+          </div>
+        </div>
+        <div style={{padding:24,paddingTop:0}}>
+          <PrimaryBtn onClick={acceptTerms}>Accept and Disburse</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='declined' && <Screen>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column',alignItems:'center',textAlign:'center',paddingTop:40}}>
+          <div className="cross-icon" style={{color:'#EF4444'}}>✕</div>
+          <p style={{fontSize:22,fontWeight:600,color:'#0F172A',marginBottom:4}}>Not Approved</p>
+          <p style={{fontSize:12,color:'#94A3B8',marginBottom:24}}>We could not approve this application right now</p>
+          <div style={{width:'100%',background:'#F8FAFC',borderRadius:10,padding:16,textAlign:'left',marginBottom:'auto'}}>
+            <p style={{fontSize:13,fontWeight:600,color:'#0F172A',marginBottom:10}}>Reasons</p>
+            {(decision?.reasonCodes||['LOW_SCORE']).map(r=><div key={r} className="reason-row">
+              <span style={{color:'#EF4444'}}>•</span><span style={{fontFamily:'DM Mono',fontSize:12}}>{r}</span>
+            </div>)}
+            <p style={{fontSize:12,color:'#94A3B8',marginTop:10,lineHeight:1.6}}>You may reapply in 30 days as your transaction history grows.</p>
+          </div>
+        </div>
+        <div style={{padding:24,paddingTop:0}}>
+          <button className="btn-outline" onClick={()=>setScreen('home')}>Back to Dashboard</button>
+        </div>
+      </Screen>}
+
+      {screen==='disbursed' && <Screen>
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:24,textAlign:'center'}}>
+          <div className="money-icon">$</div>
+          <p style={{fontSize:16,fontWeight:600,color:'#0F172A',marginBottom:8}}>${amount}.00 sent to your {rail==='wallet'?'EcoCash wallet':'bank account'}</p>
+          <p style={{fontSize:12,color:'#94A3B8',marginBottom:32,fontFamily:'DM Mono'}}>Ref: DSB-{Math.random().toString(36).substring(2,8).toUpperCase()}</p>
+          <PrimaryBtn onClick={()=>{setScreen('home');setNavTab('home')}}>Done</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='my-loans' && <Screen>
+        <TopBar title="My Loans" onBack={()=>setScreen('home')}/>
+        <div style={{flex:1,padding:20}}>
+          {[{amount:'$320',status:'Active',due:'Jul 1, 2026',balance:'$340.80'},{amount:'$150',status:'Repaid',due:'May 28, 2026',balance:'$0.00'},{amount:'$80',status:'Repaid',due:'Apr 15, 2026',balance:'$0.00'}]
+            .map((l,i)=><div key={i} className="loan-card">
+              <div className="loan-card-row" style={{marginBottom:8}}>
+                <span style={{fontSize:14,fontWeight:500,color:'#0F172A'}}>{l.amount} Loan</span>
+                <span className={`badge ${l.status==='Active'?'badge-green':'badge-blue'}`}>{l.status}</span>
+              </div>
+              <div className="loan-card-row">
+                <span style={{fontSize:12,color:'#64748B'}}>Due {l.due}</span>
+                <span style={{fontSize:12,fontFamily:'DM Mono'}}>{l.balance}</span>
+              </div>
+            </div>)}
+        </div>
+      </Screen>}
+
+      {screen==='repay' && <Screen>
+        <TopBar title="Repay Loan" onBack={()=>setScreen('home')}/>
+        <div style={{flex:1,padding:24,display:'flex',flexDirection:'column'}}>
+          <div style={{background:'#F8FAFC',borderRadius:10,padding:16,marginBottom:20}}>
+            <p style={{fontSize:12,color:'#64748B',marginBottom:4}}>Outstanding Balance</p>
+            <p style={{fontSize:28,fontWeight:600,color:'#0F172A'}}>$340.80</p>
+            <p style={{fontSize:12,color:'#94A3B8',marginTop:4}}>Due Jul 1, 2026 — 3 days remaining</p>
+          </div>
+          <p style={{fontSize:12,color:'#64748B',marginBottom:8}}>Pay From</p>
+          <div style={{marginBottom:'auto'}}>
+            <button className="provider-btn selected"><span style={{fontWeight:500,color:'#0F172A'}}>EcoCash Wallet</span><div className="dot"/></button>
+            <button className="provider-btn"><span style={{fontWeight:500,color:'#0F172A'}}>Bank Transfer</span></button>
+          </div>
+          <PrimaryBtn onClick={()=>setScreen('home')}>Pay $340.80 Now</PrimaryBtn>
+        </div>
+      </Screen>}
+
+      {screen==='notifications' && <Screen>
+        <TopBar title="Notifications" onBack={()=>setScreen('home')}/>
+        <div style={{flex:1}}>
+          {[{title:'Repayment due in 3 days',body:'$340.80 due Jul 1 on your active loan.',time:'2h ago'},{title:'Loan disbursed',body:'$320.00 sent to your EcoCash wallet.',time:'1d ago'},{title:'Application approved',body:'Your $320 loan application was approved.',time:'1d ago'}]
+            .map((n,i)=><div key={i} className="notif-row">
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:4}}>
+                <span className="notif-title">{n.title}</span>
+                <span className="notif-time">{n.time}</span>
+              </div>
+              <span className="notif-body">{n.body}</span>
+            </div>)}
+        </div>
+      </Screen>}
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

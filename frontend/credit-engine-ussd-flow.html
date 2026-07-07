@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreditEngine — USSD Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F3F4F6;
+    padding: 40px 20px;
+    color: #1E293B;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 13px;
+    color: #64748B;
+    margin-bottom: 32px;
+  }
+  .row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .screen {
+    width: 220px;
+    background: #0F172A;
+    border-radius: 18px;
+    padding: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+  .screen-inner {
+    background: #DCE7DC;
+    border-radius: 10px;
+    padding: 16px 12px;
+    min-height: 280px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #16261B;
+  }
+  .screen-label {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 11px;
+    margin-top: 8px;
+    font-weight: 500;
+  }
+  .screen-header {
+    font-weight: 600;
+    border-bottom: 1px solid #16261B33;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .opt {
+    display: block;
+  }
+  .arrow {
+    align-self: center;
+    color: #94A3B8;
+    font-size: 18px;
+    padding: 0 4px;
+  }
+  .stage {
+    display: flex;
+    align-items: center;
+  }
+  .footnote {
+    margin-top: 40px;
+    font-size: 12px;
+    color: #64748B;
+    max-width: 700px;
+    line-height: 1.7;
+  }
+  .footnote code {
+    font-family: 'DM Mono', monospace;
+    background: #E2E8F0;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>USSD Application Flow — *155#</h1>
+  <p class="sub">No smartphone, no data bundle. Works on any feature phone across Zimbabwe's three mobile networks.</p>
+
+  <div class="row">
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">CreditEngine</div>
+            <span class="opt">1. Apply for loan</span>
+            <span class="opt">2. My loans</span>
+            <span class="opt">3. Repay loan</span>
+            <span class="opt">4. Check score</span>
+            <br>
+            <span class="opt">0. Exit</span>
+          </div>
+        </div>
+        <div class="screen-label">Main menu</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">Consent</div>
+            Allow CreditEngine to<br>read your EcoCash<br>transaction history?<br><br>
+            <span class="opt">1. Yes, continue</span>
+            <span class="opt">2. No, cancel</span>
+          </div>
+        </div>
+        <div class="screen-label">Data consent</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">Loan amount</div>
+            Enter amount (USD)<br>Min $10 — Max $850<br><br>
+            <span class="opt">$_______</span>
+          </div>
+        </div>
+        <div class="screen-label">Enter amount</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">Term</div>
+            Select repayment term<br><br>
+            <span class="opt">1. 14 days</span>
+            <span class="opt">2. 30 days</span>
+            <span class="opt">3. 60 days</span>
+          </div>
+        </div>
+        <div class="screen-label">Select term</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">Processing</div>
+            Evaluating your<br>application...<br><br>
+            Please wait
+          </div>
+        </div>
+        <div class="screen-label">Decisioning</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="screen">
+          <div class="screen-inner">
+            <div class="screen-header">Approved</div>
+            $300 approved<br>Repay $324.00<br>Due in 30 days<br><br>
+            <span class="opt">1. Accept</span>
+            <span class="opt">2. Decline</span>
+          </div>
+        </div>
+        <div class="screen-label">Decision</div>
+      </div>
+      <div class="arrow">→</div>
+    </div>
+
+    <div>
+      <div class="screen">
+        <div class="screen-inner">
+          <div class="screen-header">Disbursed</div>
+          $300.00 sent to<br>your EcoCash wallet<br><br>
+          Ref: DSB-887234<br><br>
+          Thank you.
+        </div>
+      </div>
+      <div class="screen-label">Confirmation</div>
+    </div>
+
+  </div>
+
+  <p class="footnote">
+    Every screen maps to a single <code>POST /applications</code> or <code>GET /loans/{id}</code> call against the same API the web and Android clients use. The USSD gateway is a thin session-state adapter — it holds no business logic of its own, so a rule change or model update applies identically across all three borrower channels without redeploying the gateway.
+  </p>
+</div>
+</body>
+</html>

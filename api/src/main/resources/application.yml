@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: credit-engine
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:credit_engine}
+    username: ${DB_USER:credit_engine}
+    password: ${DB_PASSWORD:credit_engine_local}
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+credit-engine:
+  scoring:
+    model-version: v20260601
+    decline-threshold: 550
+    refer-threshold: 650
+  rates:
+    default-interest-rate: 0.085
+    micro-max-amount: 500
+    sme-max-amount: 10000
+
+logging:
+  level:
+    com.creditengine: INFO
+    org.hibernate.SQL: WARN

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreditEngine — Lender Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;font-size:14px;background:#F1F5F9;color:#1E293B;-webkit-font-smoothing:antialiased}
+.mono{font-family:'DM Mono',monospace}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:2px}
+.sidebar{position:fixed;left:0;top:0;width:220px;height:100vh;background:#0F172A;display:flex;flex-direction:column;z-index:30}
+.main{margin-left:220px;padding:32px;min-height:100vh}
+.nav-group-label{color:rgba(255,255,255,0.3);font-size:10px;text-transform:uppercase;letter-spacing:0.1em;font-weight:600;padding:0 12px;margin-bottom:4px}
+.nav-item{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:6px;font-size:13px;color:rgba(255,255,255,0.55);cursor:pointer;border:none;background:none;margin-bottom:2px;transition:all 0.15s}
+.nav-item:hover{color:white;background:rgba(255,255,255,0.06)}
+.nav-item.active{background:#0D9488;color:white;font-weight:500}
+.card{background:white;border:1px solid #E2E8F0;border-radius:8px}
+.metric-card{background:white;border:1px solid #E2E8F0;border-radius:8px;padding:20px}
+.metric-label{font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:4px}
+.metric-value{font-size:24px;font-weight:600;color:#0F172A;letter-spacing:-0.02em}
+.metric-sub{font-size:11px;color:#94A3B8;margin-top:4px}
+.metric-accent{color:#0D9488}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500;letter-spacing:0.03em}
+.badge-green{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.badge-amber{background:#FFFBEB;color:#B45309;border:1px solid #FDE68A}
+.badge-red{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA}
+.badge-blue{background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE}
+.badge-gray{background:#F8FAFC;color:#64748B;border:1px solid #E2E8F0}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:#94A3B8;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;padding:10px 16px;background:#F8FAFC;border-bottom:1px solid #E2E8F0}
+td{padding:11px 16px;border-bottom:1px solid #F1F5F9;font-size:13px;color:#334155}
+tr:hover td{background:#F8FAFC}
+.btn-primary{background:#0D9488;color:white;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.btn-primary:hover{opacity:0.9}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed}
+.btn-secondary{background:white;color:#334155;border:1px solid #E2E8F0;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-secondary:hover{background:#F8FAFC}
+.btn-sm{padding:4px 10px;font-size:11px;border-radius:4px;cursor:pointer;font-family:inherit;border:1px solid #E2E8F0;background:white;color:#64748B}
+.btn-sm:hover{background:#F1F5F9}
+.btn-teal-outline{border:1px solid #0D9488;color:#0D9488;background:white;padding:4px 10px;border-radius:4px;font-size:11px;cursor:pointer;font-family:inherit}
+.btn-teal-outline:hover{background:#0D9488;color:white}
+.score-bar-wrap{display:flex;align-items:center;gap:8px}
+.score-bar-bg{width:80px;height:6px;background:#F1F5F9;border-radius:3px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:3px}
+.input{width:100%;border:1px solid #E2E8F0;border-radius:6px;padding:8px 12px;font-size:13px;color:#334155;font-family:inherit;outline:none}
+.input:focus{border-color:#0D9488;box-shadow:0 0 0 2px rgba(13,148,136,0.15)}
+.alert-green{background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D;border-radius:8px;padding:12px 16px;font-size:13px}
+.alert-red{background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;border-radius:8px;padding:12px 16px;font-size:13px}
+.page-title{font-size:20px;font-weight:600;color:#0F172A;margin-bottom:4px}
+.page-sub{font-size:13px;color:#64748B;margin-bottom:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.funnel-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.funnel-label{font-size:12px;color:#64748B;width:80px;flex-shrink:0}
+.funnel-bar-bg{flex:1;height:26px;background:#F1F5F9;border-radius:4px;overflow:hidden}
+.funnel-bar{height:100%;border-radius:4px;display:flex;align-items:center}
+.funnel-bar span{font-size:12px;font-weight:500;color:white;padding:0 10px}
+.funnel-pct{font-size:11px;color:#94A3B8;width:36px;text-align:right}
+.section-header{padding:16px 20px;border-bottom:1px solid #F1F5F9;display:flex;justify-content:space-between;align-items:center}
+.section-title{font-size:13px;font-weight:600;color:#0F172A}
+.filter-bar{display:flex;gap:2px;background:#F1F5F9;padding:4px;border-radius:6px}
+.filter-btn{padding:5px 12px;border-radius:4px;font-size:12px;font-weight:500;border:none;cursor:pointer;font-family:inherit;background:none;color:#64748B}
+.filter-btn.active{background:white;color:#0F172A;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.feature-bar-wrap{margin-bottom:10px}
+.feature-label{display:flex;justify-content:space-between;margin-bottom:3px}
+.feature-name{font-size:11px;font-family:'DM Mono',monospace;color:#334155}
+.feature-pct{font-size:11px;color:#94A3B8}
+.feature-bg{height:6px;background:#F1F5F9;border-radius:3px;overflow:hidden}
+.feature-fill{height:100%;background:#0D9488;border-radius:3px}
+.audit-row{padding:12px 20px;display:flex;align-items:flex-start;gap:16px;border-bottom:1px solid #F8FAFC}
+.audit-row:hover{background:#F8FAFC}
+.audit-time{font-size:11px;font-family:'DM Mono',monospace;color:#CBD5E1;width:56px;flex-shrink:0}
+.audit-action{font-size:11px;font-family:'DM Mono',monospace;color:#0D9488;width:160px;flex-shrink:0}
+.audit-detail{font-size:12px;color:#334155;flex:1}
+.audit-actor{font-size:11px;color:#CBD5E1;flex-shrink:0}
+.tag-micro{font-size:11px;font-weight:500;color:#1D4ED8}
+.tag-sme{font-size:11px;font-weight:500;color:#7C3AED}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState, useEffect} = React;
+const API = 'http://localhost:8080';
+const TENANT = '00000000-0000-0000-0000-000000000001';
+const H = {'Content-Type':'application/json','X-Tenant-Id':TENANT};
+
+// Mock data
+const APPS = [
+  {id:'APP-0041',customer:'T. Moyo',amount:'$320',term:'30d',score:741,status:'APPROVED',pd:'4.2%',time:'1.3s',tier:'Micro'},
+  {id:'APP-0040',customer:'R. Ncube',amount:'$2,800',term:'90d',score:588,status:'REFERRED',pd:'18.7%',time:'2.1s',tier:'SME'},
+  {id:'APP-0039',customer:'F. Dube',amount:'$150',term:'14d',score:812,status:'APPROVED',pd:'2.1%',time:'0.9s',tier:'Micro'},
+  {id:'APP-0038',customer:'C. Sithole',amount:'$5,000',term:'180d',score:421,status:'DECLINED',pd:'34.1%',time:'0.4s',tier:'SME'},
+  {id:'APP-0037',customer:'B. Mutasa',amount:'$500',term:'60d',score:694,status:'APPROVED',pd:'9.3%',time:'1.1s',tier:'Micro'},
+  {id:'APP-0036',customer:'A. Chirwa',amount:'$8,000',term:'12m',score:339,status:'DECLINED',pd:'51.2%',time:'0.3s',tier:'SME'},
+  {id:'APP-0035',customer:'L. Banda',amount:'$200',term:'30d',score:779,status:'APPROVED',pd:'3.8%',time:'1.0s',tier:'Micro'},
+  {id:'APP-0034',customer:'M. Zimba',amount:'$1,200',term:'90d',score:631,status:'APPROVED',pd:'12.4%',time:'1.8s',tier:'SME'},
+];
+const LOANS = [
+  {id:'LN-1092',customer:'T. Moyo',principal:'$320',disbursed:'2026-06-01',due:'2026-07-01',balance:'$340.80',status:'ACTIVE',dpd:0,provider:'EcoCash'},
+  {id:'LN-1091',customer:'F. Dube',principal:'$150',disbursed:'2026-05-28',due:'2026-06-11',balance:'$0',status:'REPAID',dpd:0,provider:'OneMoney'},
+  {id:'LN-1090',customer:'B. Mutasa',principal:'$500',disbursed:'2026-05-20',due:'2026-07-19',balance:'$531.50',status:'ACTIVE',dpd:0,provider:'EcoCash'},
+  {id:'LN-1089',customer:'M. Zimba',principal:'$1,200',disbursed:'2026-05-15',due:'2026-08-13',balance:'$1,249.20',status:'ACTIVE',dpd:4,provider:'Bank'},
+  {id:'LN-1088',customer:'J. Phiri',principal:'$80',disbursed:'2026-05-01',due:'2026-05-31',balance:'$85.60',status:'DEFAULTED',dpd:28,provider:'Telecash'},
+];
+const COLLECTIONS = [
+  {id:'LN-1088',customer:'J. Phiri',amount:'$85.60',dpd:28,lastContact:'2026-06-10',stage:'Legal',risk:'Critical'},
+  {id:'LN-1089',customer:'M. Zimba',amount:'$1,249.20',dpd:4,lastContact:'2026-06-24',stage:'Reminder',risk:'Watch'},
+  {id:'LN-1083',customer:'K. Chanda',amount:'$220.40',dpd:15,lastContact:'2026-06-18',stage:'Collections',risk:'High'},
+];
+const AUDIT = [
+  {id:8421,time:'14:03:22',actor:'SYSTEM',action:'STATUS_CHANGE',entity:'Loan',entityId:'LN-1092',detail:'APPROVED to DISBURSED'},
+  {id:8420,time:'14:03:19',actor:'SYSTEM',action:'DECISION_ISSUED',entity:'Decision',entityId:'DEC-0041',detail:'APPROVE at score 741'},
+  {id:8419,time:'14:03:18',actor:'SYSTEM',action:'INFERENCE',entity:'Model',entityId:'v20260601',detail:'PD=0.042'},
+  {id:8418,time:'13:51:04',actor:'c.officer@zbbank',action:'MANUAL_OVERRIDE',entity:'Loan',entityId:'LN-1040',detail:'REFERRED to DECLINED'},
+  {id:8417,time:'13:44:11',actor:'SYSTEM',action:'FEATURE_COMPUTED',entity:'Feature',entityId:'CUST-0038',detail:'16 features updated'},
+];
+const MODELS = [
+  {id:'v20260601',date:'2026-06-01',auc:0.847,ks:0.621,gini:0.694,psi:0.031,status:'Live'},
+  {id:'v20260401',date:'2026-04-01',auc:0.821,ks:0.598,gini:0.662,psi:0.048,status:'Archived'},
+  {id:'v20260201',date:'2026-02-01',auc:0.803,ks:0.571,gini:0.641,psi:0.061,status:'Archived'},
+];
+
+function Badge({status}) {
+  const s = (status||'').toUpperCase();
+  const cls = s==='APPROVED'||s==='ACTIVE'||s==='REPAID'||s==='LIVE' ? 'badge-green'
+    : s==='REFERRED'||s==='WATCH'||s==='ONBOARDING' ? 'badge-amber'
+    : s==='DECLINED'||s==='DEFAULTED'||s==='CRITICAL' ? 'badge-red'
+    : s==='HIGH' ? 'badge-amber'
+    : 'badge-gray';
+  return <span className={`badge ${cls}`}>{status}</span>;
+}
+
+function ScoreBar({score}) {
+  const pct = score/10;
+  const color = score>=700?'#22C55E':score>=550?'#F59E0B':'#EF4444';
+  return <div className="score-bar-wrap">
+    <div className="score-bar-bg"><div className="score-bar-fill" style={{width:pct+'%',background:color}}/></div>
+    <span className="mono" style={{fontSize:12,color:'#64748B'}}>{score}</span>
+  </div>;
+}
+
+function MetricCard({label,value,sub,accent}) {
+  return <div className="metric-card">
+    <div className="metric-label">{label}</div>
+    <div className={`metric-value ${accent?'metric-accent':''}`}>{value}</div>
+    {sub && <div className="metric-sub">{sub}</div>}
+  </div>;
+}
+
+const NAV = [
+  {group:'Operations',items:[{id:'dashboard',label:'Dashboard'},{id:'applications',label:'Applications'},{id:'loans',label:'Loan Book'},{id:'customers',label:'Customers'}]},
+  {group:'Credit',items:[{id:'risk',label:'Risk Analytics'},{id:'collections',label:'Collections'},{id:'repayments',label:'Repayments'}]},
+  {group:'Platform',items:[{id:'notifications',label:'Notifications'},{id:'config',label:'Rate Configuration'},{id:'models',label:'Model Console'}]},
+  {group:'Compliance',items:[{id:'audit',label:'Audit Trail'},{id:'reports',label:'Regulatory Reports'},{id:'tenants',label:'Tenant Admin'}]},
+];
+
+function Sidebar({page,setPage}) {
+  return <div className="sidebar">
+    <div style={{padding:'20px',borderBottom:'1px solid rgba(255,255,255,0.08)'}}>
+      <div style={{display:'flex',alignItems:'center',gap:10}}>
+        <div style={{width:28,height:28,background:'#0D9488',borderRadius:6,display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <span style={{color:'white',fontSize:11,fontWeight:700}}>CE</span>
+        </div>
+        <div>
+          <div style={{color:'white',fontSize:13,fontWeight:600}}>CreditEngine</div>
+          <div style={{color:'rgba(255,255,255,0.35)',fontSize:11}}>ZB Bank</div>
+        </div>
+      </div>
+    </div>
+    <nav style={{flex:1,padding:'12px',overflowY:'auto'}}>
+      {NAV.map(g => <div key={g.group} style={{marginBottom:20}}>
+        <div className="nav-group-label">{g.group}</div>
+        {g.items.map(item => <button key={item.id} className={`nav-item ${page===item.id?'active':''}`} onClick={()=>setPage(item.id)}>{item.label}</button>)}
+      </div>)}
+    </nav>
+    <div style={{padding:'16px',borderTop:'1px solid rgba(255,255,255,0.08)'}}>
+      <div style={{display:'flex',alignItems:'center',gap:8}}>
+        <div style={{width:28,height:28,borderRadius:'50%',background:'rgba(13,148,136,0.25)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+          <span style={{color:'#0D9488',fontSize:11,fontWeight:600}}>CO</span>
+        </div>
+        <div>
+          <div style={{color:'rgba(255,255,255,0.75)',fontSize:12,fontWeight:500}}>C. Officer</div>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:11}}>Credit Officer</div>
+        </div>
+      </div>
+    </div>
+  </div>;
+}
+
+function Dashboard() {
+  const [stats,setStats] = useState(null);
+  useEffect(()=>{
+    fetch(`${API}/api/v1/admin/dashboard`,{headers:H}).then(r=>r.json()).then(setStats).catch(()=>{});
+  },[]);
+  return <div>
+    <div className="page-title">Dashboard</div>
+    <div className="page-sub">Sunday, July 5 2026 — ZB Bank {stats&&<span style={{color:'#0D9488'}}> — Live data loaded</span>}</div>
+    <div className="grid-4">
+      <MetricCard label="Applications Today" value={stats?String(stats.totalCustomers||'1,247'):'1,247'} sub="+12% vs yesterday"/>
+      <MetricCard label="Approval Rate" value="68.3%" sub="30-day rolling" accent/>
+      <MetricCard label="Active Loans" value={stats?String(stats.activeLoans||'4,891'):'4,891'} sub="$834K outstanding"/>
+      <MetricCard label="Portfolio at Risk" value="3.2%" sub="30+ DPD"/>
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'2fr 1fr',gap:16}}>
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:16}}>Decision Funnel — Last 30 Days</div>
+        {[
+          {label:'Applied',value:8420,pct:100,color:'#CBD5E1'},
+          {label:'Rules Pass',value:6891,pct:81.8,color:'#93C5FD'},
+          {label:'Approved',value:5742,pct:68.2,color:'#0D9488'},
+          {label:'Disbursed',value:5601,pct:66.5,color:'#22C55E'},
+          {label:'Repaid',value:4112,pct:48.8,color:'#15803D'},
+        ].map(r=><div key={r.label} className="funnel-row">
+          <span className="funnel-label">{r.label}</span>
+          <div className="funnel-bar-bg">
+            <div className="funnel-bar" style={{width:r.pct+'%',background:r.color}}>
+              <span>{r.value.toLocaleString()}</span>
+            </div>
+          </div>
+          <span className="funnel-pct">{r.pct}%</span>
+        </div>)}
+      </div>
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:12}}>Top Decline Reasons</div>
+        {[{code:'KYC_NOT_VERIFIED',n:421},{code:'LOW_SCORE',n:318},{code:'ACCOUNT_TOO_NEW',n:204},{code:'EXISTING_DEFAULT',n:143},{code:'FRAUD_FLAG',n:89}]
+          .map(r=><div key={r.code} style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+            <span className="mono" style={{fontSize:11,color:'#334155'}}>{r.code}</span>
+            <span style={{fontSize:12,fontWeight:600,color:'#0F172A'}}>{r.n}</span>
+          </div>)}
+        <div style={{marginTop:16,paddingTop:16,borderTop:'1px solid #F1F5F9'}}>
+          <div className="section-title" style={{marginBottom:10}}>Model Health</div>
+          {[{l:'AUC',v:'0.847'},{l:'KS Stat',v:'0.621'},{l:'PSI',v:'0.031'}].map(m=><div key={m.l} style={{display:'flex',justifyContent:'space-between',marginBottom:6}}>
+            <span style={{fontSize:12,color:'#64748B'}}>{m.l}</span>
+            <span className="mono" style={{fontSize:12,fontWeight:600,color:'#16A34A'}}>{m.v}</span>
+          </div>)}
+        </div>
+      </div>
+    </div>
+    <div className="card" style={{marginTop:16}}>
+      <div className="section-header"><span className="section-title">Recent Applications</span></div>
+      <table>
+        <thead><tr>{['ID','Customer','Amount','Term','Tier','Score','PD','Status','Time'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{APPS.slice(0,5).map(a=><tr key={a.id}>
+          <td className="mono" style={{color:'#94A3B8',fontSize:11}}>{a.id}</td>
+          <td style={{fontWeight:500}}>{a.customer}</td>
+          <td>{a.amount}</td>
+          <td style={{color:'#94A3B8'}}>{a.term}</td>
+          <td><span className={a.tier==='Micro'?'tag-micro':'tag-sme'}>{a.tier}</span></td>
+          <td><ScoreBar score={a.score}/></td>
+          <td className="mono" style={{fontSize:12}}>{a.pd}</td>
+          <td><Badge status={a.status}/></td>
+          <td className="mono" style={{fontSize:11,color:'#94A3B8'}}>{a.time}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Applications() {
+  const [filter,setFilter] = useState('ALL');
+  const list = filter==='ALL'?APPS:APPS.filter(a=>a.status===filter);
+  return <div>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}>
+      <div><div className="page-title">Applications</div><div className="page-sub" style={{marginBottom:0}}>All loan applications and decisions</div></div>
+      <div className="filter-bar">
+        {['ALL','APPROVED','DECLINED','REFERRED'].map(f=><button key={f} className={`filter-btn ${filter===f?'active':''}`} onClick={()=>setFilter(f)}>{f}</button>)}
+      </div>
+    </div>
+    <div className="grid-4" style={{marginBottom:20}}>
+      {[{l:'Total Today',v:'1,247'},{l:'Approved',v:'851',c:'#16A34A'},{l:'Declined',v:'289',c:'#DC2626'},{l:'Referred',v:'107',c:'#B45309'}].map(m=><div key={m.l} className="metric-card">
+        <div className="metric-label">{m.l}</div>
+        <div className="metric-value" style={m.c?{color:m.c}:{}}>{m.v}</div>
+      </div>)}
+    </div>
+    <div className="card">
+      <table>
+        <thead><tr>{['ID','Customer','Amount','Term','Tier','Score','PD','Status','Time'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{list.map(a=><tr key={a.id}>
+          <td className="mono" style={{color:'#94A3B8',fontSize:11}}>{a.id}</td>
+          <td style={{fontWeight:500}}>{a.customer}</td>
+          <td>{a.amount}</td>
+          <td style={{color:'#94A3B8'}}>{a.term}</td>
+          <td><span className={a.tier==='Micro'?'tag-micro':'tag-sme'}>{a.tier}</span></td>
+          <td><ScoreBar score={a.score}/></td>
+          <td className="mono" style={{fontSize:12}}>{a.pd}</td>
+          <td><Badge status={a.status}/></td>
+          <td className="mono" style={{fontSize:11,color:'#94A3B8'}}>{a.time}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Loans() {
+  const [loans,setLoans] = useState(LOANS);
+  useEffect(()=>{
+    fetch(`${API}/api/v1/loans`,{headers:H}).then(r=>r.json()).then(data=>{if(data&&data.length)setLoans(data)}).catch(()=>{});
+  },[]);
+  return <div>
+    <div className="page-title">Loan Book</div>
+    <div className="page-sub">Full portfolio of disbursed loans</div>
+    <div className="grid-4">
+      <MetricCard label="Total Active" value={loans.filter(l=>l.status==='ACTIVE'||l.status==='DISBURSED').length.toString()} />
+      <MetricCard label="Repaid" value={loans.filter(l=>l.status==='REPAID').length.toString()} accent/>
+      <MetricCard label="Defaulted" value={loans.filter(l=>l.status==='DEFAULTED').length.toString()} />
+      <MetricCard label="Default Rate" value="3.2%"/>
+    </div>
+    <div className="card">
+      <div className="section-header">
+        <span className="section-title">Active Portfolio</span>
+        <button className="btn-teal-outline">Export CSV</button>
+      </div>
+      <table>
+        <thead><tr>{['Loan ID','Customer','Principal','Disbursed','Due','DPD','Rail','Status'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{loans.map((l,i)=><tr key={l.id||i}>
+          <td className="mono" style={{color:'#94A3B8',fontSize:11}}>{l.id}</td>
+          <td style={{fontWeight:500}}>{l.customer||l.customerId}</td>
+          <td>{l.principal||('$'+l.principalAmount)}</td>
+          <td style={{fontSize:12,color:'#94A3B8'}}>{l.disbursed||(l.disbursedAt?l.disbursedAt.substring(0,10):'-')}</td>
+          <td style={{fontSize:12,color:'#94A3B8'}}>{l.due||(l.dueAt?l.dueAt.substring(0,10):'-')}</td>
+          <td><span className="mono" style={{fontSize:12,color:l.dpd>0?'#DC2626':'#94A3B8',fontWeight:l.dpd>0?600:400}}>{l.dpd||0}d</span></td>
+          <td style={{fontSize:12,color:'#94A3B8'}}>{l.provider||l.disbursementRail||'-'}</td>
+          <td><Badge status={l.status}/></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Risk() {
+  return <div>
+    <div className="page-title">Risk Analytics</div>
+    <div className="page-sub">Model performance and portfolio risk indicators</div>
+    <div className="grid-4">
+      <MetricCard label="Model AUC" value="0.847" sub="Target: 0.70" accent/>
+      <MetricCard label="KS Statistic" value="0.621" sub="Good separation"/>
+      <MetricCard label="Gini Coefficient" value="0.694"/>
+      <MetricCard label="PSI" value="0.031" sub="Stable — under 0.2"/>
+    </div>
+    <div className="grid-2">
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:12}}>PD Calibration by Decile</div>
+        {[['D1','2.1%','1.9%',true],['D2','4.8%','5.1%',true],['D3','8.2%','8.9%',true],['D4','13.1%','12.4%',true],['D5','19.4%','21.2%',false],['D6','28.3%','27.8%',true],['D7','38.1%','40.4%',false],['D8','51.2%','50.9%',true]]
+          .map(([d,p,a,ok])=><div key={d} style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+            <span className="mono" style={{fontSize:11,color:'#CBD5E1',width:24}}>{d}</span>
+            <span style={{fontSize:11,color:'#334155',flex:1}}>Pred: <span className="mono">{p}</span> | Act: <span className="mono">{a}</span></span>
+            <div style={{width:8,height:8,borderRadius:'50%',background:ok?'#22C55E':'#F59E0B'}}/>
+          </div>)}
+      </div>
+      <div className="card" style={{padding:20}}>
+        <div className="section-title" style={{marginBottom:12}}>Feature Importance</div>
+        {[['utility_on_time_rate',100],['avg_monthly_inflow_usd',85],['wallet_age_days',67],['inflow_consistency_cv',61],['has_salary_pattern',51],['savings_growth_rate',38],['cash_in_out_ratio',27]]
+          .map(([name,pct])=><div key={name} className="feature-bar-wrap">
+            <div className="feature-label">
+              <span className="feature-name">{name}</span>
+              <span className="feature-pct">{pct}%</span>
+            </div>
+            <div className="feature-bg"><div className="feature-fill" style={{width:pct+'%'}}/></div>
+          </div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+function Collections() {
+  return <div>
+    <div className="page-title">Collections</div>
+    <div className="page-sub">Delinquent and at-risk loan management</div>
+    <div className="grid-4">
+      <MetricCard label="At Risk" value="158" sub="Loans over 1 DPD"/>
+      <MetricCard label="Total Exposure" value="$24,810"/>
+      <MetricCard label="Recovery Rate" value="61%" accent/>
+      <MetricCard label="Write-offs YTD" value="7"/>
+    </div>
+    <div className="card">
+      <div className="section-header"><span className="section-title">Active Collections Queue</span></div>
+      <table>
+        <thead><tr>{['Loan ID','Customer','Balance','DPD','Stage','Risk Level','Last Contact','Actions'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{COLLECTIONS.map(c=><tr key={c.id}>
+          <td className="mono" style={{color:'#94A3B8',fontSize:11}}>{c.id}</td>
+          <td style={{fontWeight:500}}>{c.customer}</td>
+          <td>{c.amount}</td>
+          <td><span className="mono" style={{fontWeight:600,color:c.dpd>14?'#DC2626':'#F59E0B'}}>{c.dpd}d</span></td>
+          <td style={{fontSize:12}}>{c.stage}</td>
+          <td><Badge status={c.risk}/></td>
+          <td style={{fontSize:12,color:'#94A3B8'}}>{c.lastContact}</td>
+          <td><button className="btn-teal-outline">SMS</button></td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Models() {
+  const [active,setActive] = useState('v20260601');
+  return <div>
+    <div className="page-title">Model Console</div>
+    <div className="page-sub">Activate, compare, and monitor scoring model versions</div>
+    <div className="alert-green" style={{marginBottom:16}}>Active model: <span className="mono" style={{fontWeight:600}}>v20260601</span> — trained on 12,840 labeled loans. PSI 0.031. Next retrain scheduled July 1.</div>
+    <div className="card">
+      <div className="section-header"><span className="section-title">Model Registry</span></div>
+      <table>
+        <thead><tr>{['Version','Trained','AUC','KS','Gini','PSI','Status','Action'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{MODELS.map(m=><tr key={m.id} style={{background:m.id===active?'rgba(13,148,136,0.03)':''}}>
+          <td className="mono" style={{fontSize:12}}>{m.id}</td>
+          <td style={{fontSize:12,color:'#94A3B8'}}>{m.date}</td>
+          <td className="mono" style={{fontWeight:600,color:'#16A34A'}}>{m.auc}</td>
+          <td className="mono">{m.ks}</td>
+          <td className="mono">{m.gini}</td>
+          <td className="mono" style={{color:m.psi>0.05?'#F59E0B':'#334155'}}>{m.psi}</td>
+          <td><Badge status={m.id===active?'Live':'Archived'}/></td>
+          <td>{m.id===active?<span style={{fontSize:11,color:'#94A3B8'}}>Current</span>:<button className="btn-teal-outline" onClick={()=>setActive(m.id)}>Activate</button>}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Audit() {
+  const [events,setEvents] = useState(AUDIT);
+  useEffect(()=>{
+    fetch(`${API}/api/v1/admin/audit`,{headers:H}).then(r=>r.json()).then(data=>{if(data&&data.length)setEvents(data)}).catch(()=>{});
+  },[]);
+  return <div>
+    <div className="page-title">Audit Trail</div>
+    <div className="page-sub">Append-only, SHA-256 hash-chained event log. Required for RBZ inspection.</div>
+    <div className="card">
+      <div className="section-header">
+        <span className="section-title">Event Log</span>
+        <span className="mono" style={{fontSize:11,color:'#94A3B8'}}>SHA-256 chained</span>
+      </div>
+      {events.map((e,i)=><div key={e.id||i} className="audit-row">
+        <span className="audit-time">{e.time||(e.occurredAt?e.occurredAt.substring(11,19):'-')}</span>
+        <span className="audit-action">{e.action}</span>
+        <span className="audit-detail">{e.entity||e.entityType} {e.entityId} — {e.detail||e.payload}</span>
+        <span className="audit-actor">{e.actor}</span>
+      </div>)}
+    </div>
+  </div>;
+}
+
+function Tenants() {
+  const [showForm,setShowForm] = useState(false);
+  const [saving,setSaving] = useState(false);
+  const [feedback,setFeedback] = useState(null);
+  const [list,setList] = useState([]);
+  const [form,setForm] = useState({name:'',institutionType:'BANK',rbzLicenseNumber:'',interestRateCap:'0.085',maxLoanUsd:'10000'});
+
+  useEffect(()=>{
+    fetch(`${API}/api/v1/admin/tenants`).then(r=>r.json()).then(setList).catch(()=>{});
+  },[]);
+
+  const provision = async () => {
+    if(!form.name||!form.institutionType){setFeedback({type:'err',msg:'Institution Name and Type are required.'});return;}
+    setSaving(true);setFeedback(null);
+    try {
+      const res = await fetch(`${API}/api/v1/admin/tenants`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:form.name,institutionType:form.institutionType,rbzLicenseNumber:form.rbzLicenseNumber||null,interestRateCap:parseFloat(form.interestRateCap)||0.085,maxLoanUsd:parseFloat(form.maxLoanUsd)||10000})});
+      if(!res.ok) throw new Error(res.status);
+      const created = await res.json();
+      setList(prev=>[...prev,created]);
+      setFeedback({type:'ok',msg:`${form.name} provisioned. ID: ${created.id}`});
+      setForm({name:'',institutionType:'BANK',rbzLicenseNumber:'',interestRateCap:'0.085',maxLoanUsd:'10000'});
+      setShowForm(false);
+    } catch(e) {
+      setFeedback({type:'err',msg:'API unreachable. Confirm bootRun is running on port 8080.'});
+    } finally {setSaving(false);}
+  };
+
+  const activate = async (id) => {
+    await fetch(`${API}/api/v1/admin/tenants/${id}/activate`,{method:'PATCH'}).catch(()=>{});
+    fetch(`${API}/api/v1/admin/tenants`).then(r=>r.json()).then(setList).catch(()=>{});
+  };
+
+  const display = list.length>0?list:[
+    {id:'T-001',name:'ZB Bank',institutionType:'BANK',status:'Active',interestRateCap:0.085,maxLoanUsd:10000},
+    {id:'T-002',name:'GetBucks MFI',institutionType:'MFI',status:'Active',interestRateCap:0.085,maxLoanUsd:5000},
+    {id:'T-003',name:'Steward Bank',institutionType:'BANK',status:'Active',interestRateCap:0.085,maxLoanUsd:10000},
+    {id:'T-004',name:'EmpowerBank SACCO',institutionType:'SACCO',status:'Onboarding',interestRateCap:0.085,maxLoanUsd:2000},
+  ];
+
+  return <div>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}>
+      <div><div className="page-title">Tenant Admin</div><div className="page-sub" style={{marginBottom:0}}>Onboard and manage banks, MFIs, and SACCOs</div></div>
+      <div style={{display:'flex',gap:8}}>
+        <button className="btn-secondary" onClick={()=>fetch(`${API}/api/v1/admin/tenants`).then(r=>r.json()).then(setList).catch(()=>{})}>Refresh</button>
+        <button className="btn-primary" onClick={()=>{setShowForm(!showForm);setFeedback(null);}}>+ Onboard Tenant</button>
+      </div>
+    </div>
+    {feedback && <div className={feedback.type==='ok'?'alert-green':'alert-red'} style={{marginBottom:16}}>{feedback.msg}</div>}
+    {showForm && <div className="card" style={{padding:20,marginBottom:16}}>
+      <div className="section-title" style={{marginBottom:16}}>New Tenant Provisioning</div>
+      <div className="grid-2">
+        {[{label:'Institution Name *',key:'name',ph:'e.g. ZB Bank'},{label:'Type * (BANK / MFI / SACCO)',key:'institutionType',ph:'BANK'},{label:'RBZ License Number',key:'rbzLicenseNumber',ph:'RBZ-MFI-XXXX'},{label:'Max Loan Limit (USD)',key:'maxLoanUsd',ph:'10000'},{label:'Interest Rate Cap (e.g. 0.085)',key:'interestRateCap',ph:'0.085'}]
+          .map(f=><div key={f.key}>
+            <label style={{display:'block',fontSize:11,color:'#94A3B8',marginBottom:4}}>{f.label}</label>
+            <input className="input" placeholder={f.ph} value={form[f.key]} onChange={e=>setForm(p=>({...p,[f.key]:e.target.value}))}/>
+          </div>)}
+      </div>
+      <div style={{marginTop:16,display:'flex',gap:8}}>
+        <button className="btn-primary" onClick={provision} disabled={saving}>{saving?'Provisioning...':'Provision Tenant'}</button>
+        <button className="btn-secondary" onClick={()=>setShowForm(false)}>Cancel</button>
+      </div>
+    </div>}
+    <div className="card">
+      <table>
+        <thead><tr>{['ID','Institution','Type','Status','Rate Cap','Max Loan','Actions'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{display.map(t=><tr key={t.id}>
+          <td className="mono" style={{fontSize:11,color:'#94A3B8'}}>{String(t.id).substring(0,8)}...</td>
+          <td style={{fontWeight:500}}>{t.name}</td>
+          <td style={{fontSize:12,color:'#64748B'}}>{t.institutionType||t.type}</td>
+          <td><Badge status={t.status}/></td>
+          <td className="mono" style={{fontSize:12}}>{((t.interestRateCap||0.085)*100).toFixed(1)}%</td>
+          <td style={{fontSize:12}}>${Number(t.maxLoanUsd||10000).toLocaleString()}</td>
+          <td style={{display:'flex',gap:6}}>
+            {(t.status==='ONBOARDING'||t.status==='Onboarding')&&<button className="btn-teal-outline" onClick={()=>activate(t.id)}>Activate</button>}
+            <button className="btn-sm">Configure</button>
+          </td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </div>;
+}
+
+function Generic({title,sub}) {
+  return <div>
+    <div className="page-title">{title}</div>
+    <div className="page-sub">{sub}</div>
+    <div className="card" style={{padding:48,textAlign:'center'}}>
+      <div style={{color:'#94A3B8',fontSize:13}}>This module connects to the live backend.</div>
+      <div style={{color:'#CBD5E1',fontSize:12,marginTop:4}}>Ensure bootRun is running on port 8080.</div>
+    </div>
+  </div>;
+}
+
+function App() {
+  const [page,setPage] = useState('dashboard');
+  const pages = {
+    dashboard:<Dashboard/>, applications:<Applications/>, loans:<Loans/>,
+    customers:<Generic title="Customers" sub="KYC status, wallet links, and borrower profiles"/>,
+    risk:<Risk/>, collections:<Collections/>, repayments:<Generic title="Repayments" sub="Scheduled and completed repayment tracking"/>,
+    notifications:<Generic title="Notifications" sub="SMS and push notification management"/>,
+    config:<Generic title="Rate Configuration" sub="Per-tenant interest rates, fees, and loan limits"/>,
+    models:<Models/>, audit:<Audit/>,
+    reports:<Generic title="Regulatory Reports" sub="RBZ quarterly submissions and audit exports"/>,
+    tenants:<Tenants/>,
+  };
+  return <div style={{display:'flex',minHeight:'100vh'}}>
+    <Sidebar page={page} setPage={setPage}/>
+    <main className="main">{pages[page]||<Dashboard/>}</main>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
